@@ -27,9 +27,9 @@ Use the `MqttConnectionArgs` to set the options like client id, host name and th
 Keeping It Connected
 --------------------
 
-```C#
 Now if we don't want to disconnect right away, we can do this:
 
+```C#
     using (var conn = new MqttConnection(connArgs))
     {
         while (conn.Loop() && this.CanKeepConnected)
