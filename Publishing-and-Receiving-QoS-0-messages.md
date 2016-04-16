@@ -2,6 +2,7 @@ The minimal quality of service provided by MQTT is 0. It is also called "at most
 
 First, let's establish a MQTT connection:
 
+```C#
     var connArgs = new MqttConnectionArgs()
     {
         ClientId = "my-strider-client",
@@ -19,12 +20,14 @@ First, let's establish a MQTT connection:
 
         conn.Disconnect();
     }
+```
 
 Use the `MqttConnectionArgs` to set the options like client id, host name and the port. In the following line we instantiate a `MqttConnection` with the arguments we set previously. Follow the `using` pattern to ensure its disposal. If the connection is made it enters the block, otherwise the constructor throws an exception. Then we send the "Hello World!" message to 'my/test/topic' topic. Finally it will disconnect and quit the block.
 
 Keeping It Connected
 --------------------
 
+```C#
 Now if we don't want to disconnect right away, we can do this:
 
     using (var conn = new MqttConnection(connArgs))
@@ -36,6 +39,7 @@ Now if we don't want to disconnect right away, we can do this:
 
         conn.Disconnect();
     }
+```
 
 The `Loop` method actually tries to receive MQTT packets from the underlying socket connection and sends `Ping` packets when required.
 
@@ -44,6 +48,7 @@ Subscribing and Receiving
 
 To subscribe to topics, bind to the `PublishReceived` event and call the `Subscribe` method inside the `using` block:
 
+```C#
     using (var conn = new MqttConnection(connArgs))
     {
         conn.PublishReceived += HandlePublishReceived;
@@ -69,6 +74,7 @@ To subscribe to topics, bind to the `PublishReceived` event and call the `Subscr
         Console.WriteLine(e.Packet.Topic);
         Console.WriteLine(e.Packet.Message);
     }
+```
 
 When subscribing it is required to set the packet id. In this case we retrieve it from `conn.GetNextPacketId()`. The `MQTTConnection` keeps track of the last used packet id to conveniently retrieve a new one as needed.
 
@@ -78,6 +84,7 @@ If you need to know whether the subscription succeeded or not, bind to the `Suba
 
 Now if you don't want any memory leaks, add some exception handling:
 
+```C#
     using (var conn = new MqttConnection(connArgs))
     {
         try
@@ -93,3 +100,4 @@ Now if you don't want any memory leaks, add some exception handling:
             conn.PublishReceived -= HandlePublishReceived;
         }
     }
+```
