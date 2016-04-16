@@ -22,7 +22,9 @@ First of all let's establish a MQTT connection:
     }
 ```
 
-Use the `MqttConnectionArgs` to set the options like client id, host name and the port. In the following line we instantiate a `MqttConnection` with the arguments we set previously. Follow the `using` pattern to ensure its disposal. If the connection is made it enters the block, otherwise the constructor throws an exception. Then we send the "Hello World!" message to 'my/test/topic' topic. Finally it will disconnect and quit the block.
+Use the `MqttConnectionArgs` to set the options like client id, host name and the port. It also support many more arguments like user name, password, will message, keep alive period, protocol version and so on.
+
+In the following line we instantiate a `MqttConnection` with the arguments we set previously. Follow the `using` pattern to ensure its disposal. If the connection is made it enters the block, otherwise the constructor throws an exception. Then we send the "Hello World!" message to 'my/test/topic' topic. Finally it will disconnect and quit the block.
 
 Keeping It Connected
 --------------------
