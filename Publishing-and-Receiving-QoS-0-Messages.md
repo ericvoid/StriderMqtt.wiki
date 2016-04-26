@@ -1,6 +1,6 @@
 The minimal quality of service provided by MQTT is 0. It is also called "at most once", meaning that the messages are sent once and it is OK to loose them.
 
-First of all let's establish a MQTT connection:
+First of all let's establish a MQTT connection and publish a "hello world" message:
 
 ```C#
     var connArgs = new MqttConnectionArgs()
