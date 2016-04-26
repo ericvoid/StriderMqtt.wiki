@@ -80,11 +80,11 @@ To subscribe to topics, bind to the `PublishReceived` event and call the `Subscr
 
 When subscribing it is required to set the packet id. In this case we retrieve it from `conn.GetNextPacketId()`. The `MQTTConnection` keeps track of the last used packet id to conveniently retrieve a new one as needed.
 
-In the `HandlePublishReceived` the received packet's data is in the `Packet` field of the `PublishReceivedEventArgs`. If any exception is thrown within the event handling, it will rise from the `Loop` method.
+In the `HandlePublishReceived` the received packet's data is in the `Packet` field of the `PublishReceivedEventArgs`. **If any exception is thrown within the event handling, it will rise from the `Loop` method.**
 
 If you need to know whether the subscription succeeded or not, bind to the `SubackReceived` event. The event args provide the granted QoS levels in the `GrantedQosLevels` field.
 
-Now if you don't want any memory leaks, add some exception handling:
+Lastly, if you don't want any memory leaks, remember to unbind the events:
 
 ```C#
     using (var conn = new MqttConnection(connArgs))
