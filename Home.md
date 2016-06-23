@@ -10,4 +10,5 @@ API / Lib usage
 Other documentation
 -------------------
 
-* [Integration Tests](/ericvoid/StriderMqtt/wiki/Integration-Tests)
+* Custom Persistency;
+* [Integration Tests](/ericvoid/StriderMqtt/wiki/Integration-Tests).
