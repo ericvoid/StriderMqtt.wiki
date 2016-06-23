@@ -84,6 +84,24 @@ In the `HandlePublishReceived` the received packet's data is in the `Packet` fie
 
 If you need to know whether the subscription succeeded or not, bind to the `SubackReceived` event. The event args provide the granted QoS levels in the `GrantedQosLevels` field.
 
+```C#
+    using (var conn = new MqttConnection(connArgs))
+    {
+        conn.SubackReceived += HandleSubackReceived;
+        // ...
+    }
+
+    // ...
+
+    void HandleSubackReceived(object sender, SubackReceivedEventArgs e)
+    {
+        foreach (var qos in e.GrantedQosLevels)
+        {
+            Console.WriteLine("QoS Level {0} granted", qos);
+        }
+    }
+```
+
 Lastly, if you don't want any memory leaks, remember to unbind the events:
 
 ```C#
