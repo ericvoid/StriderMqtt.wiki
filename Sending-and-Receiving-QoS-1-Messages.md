@@ -1,4 +1,18 @@
+Sending and receiving QoS 1 "At Least Once" messages is a little more complicated. In this level and above, you will need persistence, if you want to rely on the protocol guarantees.
 
+The library provides a built-in `InMemoryPersistence` class, but it is useless in most cases. You may use it if your application will never stop and the machine it is running will never shutdown. Otherwise you will require another option.
+
+A `SQLitePersistence` is also provided in a separate project. You also can implement your own by implementing `IMqttPersistence` interface, to suit to your needs.
+
+Please read "Sending and Receiving QoS 0 Messages" before continuing.
+
+Sending Publishes
+-----------------
+
+* `conn.Loop()` call is required;
+* when constructing a new `PublishPacket`, set `QosLevel` to `MqttQos.AtMostOnce';
+* do not call `conn.Send` when `conn.IsPublishing == true` (to avoid loss of order);
+* add an event handler to `conn.PublishSent` to be notified when the `PubAck` packet arrives.
 
 Subscribing and Receiving
 -------------------------
