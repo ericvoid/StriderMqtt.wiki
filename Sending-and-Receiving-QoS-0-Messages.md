@@ -48,7 +48,7 @@ The `Loop` method actually tries to receive MQTT packets from the underlying soc
 Subscribing and Receiving
 -------------------------
 
-To subscribe to topics, bind to the `PublishReceived` event and call the `Subscribe` method inside the `using` block:
+To subscribe to topics and receive messages from the MQTT broker, bind to the `PublishReceived` event and call the `Subscribe` method inside the `using` block:
 
 ```C#
     using (var conn = new MqttConnection(connArgs))
@@ -56,7 +56,6 @@ To subscribe to topics, bind to the `PublishReceived` event and call the `Subscr
         conn.PublishReceived += HandlePublishReceived;
         conn.Subscribe(new SubscribePacket()
         {
-            PacketId = conn.GetNextPacketId(),
             Topics = new string[] { "my/subscription/topic" },
             QosLevels = new MqttQos[] { MqttQos.AtMostOnce }
         });
@@ -65,22 +64,18 @@ To subscribe to topics, bind to the `PublishReceived` event and call the `Subscr
         {
             // etc...
         }
-
-        conn.PublishReceived -= HandlePublishReceived;
     }
 
     // ...
 
-    void HandlePublishReceived (object sender, PublishReceivedEventArgs e)
+    void HandlePublishReceived(object sender, PublishReceivedEventArgs e)
     {
         Console.WriteLine(e.Packet.Topic);
         Console.WriteLine(e.Packet.Message);
     }
 ```
 
-When subscribing it is required to set the packet id. In this case we retrieve it from `conn.GetNextPacketId()`. The `MQTTConnection` keeps track of the last used packet id to conveniently retrieve a new one as needed.
-
-In the `HandlePublishReceived` the received packet's data is in the `Packet` field of the `PublishReceivedEventArgs`. **If any exception is thrown within the event handling, it will rise from the `Loop` method.**
+In the `HandlePublishReceived` event handler the received packet's data is found in the `Packet` field of the `PublishReceivedEventArgs`. **If any exception is thrown within the event handling, it will rise from the `Loop` method.**
 
 If you need to know whether the subscription succeeded or not, bind to the `SubackReceived` event. The event args provide the granted QoS levels in the `GrantedQosLevels` field.
 
