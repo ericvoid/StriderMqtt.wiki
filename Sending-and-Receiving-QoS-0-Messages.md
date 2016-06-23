@@ -102,7 +102,7 @@ If you need to know whether the subscription succeeded or not, bind to the `Suba
     }
 ```
 
-Lastly, if you don't want any memory leaks, remember to unbind the events:
+Last but not least, remember to unbind the events:
 
 ```C#
     using (var conn = new MqttConnection(connArgs))
@@ -111,6 +111,7 @@ Lastly, if you don't want any memory leaks, remember to unbind the events:
         {
             // bind events
             conn.PublishReceived += HandlePublishReceived;
+            conn.SubackReceived += HandleSubackReceived;
             
             // subscribe, loop, publish, disconnect, etc...
         }
@@ -118,6 +119,7 @@ Lastly, if you don't want any memory leaks, remember to unbind the events:
         {
             // unbind events
             conn.PublishReceived -= HandlePublishReceived;
+            conn.SubackReceived -= HandleSubackReceived;
         }
     }
 ```
