@@ -75,6 +75,8 @@ To subscribe to topics and receive messages from the MQTT broker, bind to the `P
     }
 ```
 
+The `conn.Looop()` call is required because it attempts to receive packets from the broker. If it receives messages from the subscribed topics, it triggers the `PublishReceived` event.
+
 In the `HandlePublishReceived` event handler the received packet's data is found in the `Packet` field of the `PublishReceivedEventArgs`. **If any exception is thrown within the event handling, it will rise from the `Loop` method.**
 
 If you need to know whether the subscription succeeded or not, bind to the `SubackReceived` event. The event args provide the granted QoS levels in the `GrantedQosLevels` field.
