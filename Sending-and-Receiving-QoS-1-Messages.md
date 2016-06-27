@@ -17,7 +17,7 @@ Sending Publishes
 Subscribing and Receiving
 -------------------------
 
-If you read the QoS 0 document, subscribing and receiving will not be a surprise.
+If you read the "Sending and Receiving QoS 0 Messages" document, subscribing and receiving QoS 1 messages will not be a surprise.
 
 ```C#
     using (var conn = new MqttConnection(connArgs))
@@ -29,7 +29,10 @@ If you read the QoS 0 document, subscribing and receiving will not be a surprise
             QosLevels = new MqttQos[] { MqttQos.AtLeastOnce }  // <-- QoS 1 aka "At Least Once"
         });
 
-        // loop, publish, etc
+        while (conn.Loop())
+        {
+            // publish, etc
+        }
     }
 
     // ...
@@ -41,9 +44,11 @@ If you read the QoS 0 document, subscribing and receiving will not be a surprise
     }
 ```
 
-But when receiving messages above QoS 0, you may want to be more cautious. Do all you need to do with the received data **before** the event handler execution finishes. If it ends successfully it is assumed that the data was processed correctly and a `PubAck` message is automatically sent to the broker.
+The `conn.Loop()` call is required, because this method attempts to receive packets and fire the appropriate events.
 
-Otherwise, if the event handler throws an exception, the `MqttConnection` object will not do anything. And again, **if any exception is thrown within the event handling, it will rise from the `Loop` method**. In this case you should either handle the exceptions by yourself and/or let them through the `MqttConnection` stack and handle it after the connection is disposed.
+But you may want to be more cautious when receiving messages above QoS 0. When handling the received data in `HandlePublishReceived` do all you need to do with the data **before** the event handler execution finishes. If it ends successfully it is assumed that the data was processed correctly and a `PubAck` message is automatically sent to the broker.
+
+Otherwise, if the event handler throws an exception, the `MqttConnection` object won't handle it. And again, **if any exception is thrown within the event handling, it will rise from the `Loop` method**. In this case you should either handle the exceptions by yourself and/or let them through the `MqttConnection` stack and handle it after the connection is disposed.
 
 ```C#
     try
