@@ -44,7 +44,7 @@ If you read the "Sending and Receiving QoS 0 Messages" document, subscribing and
     }
 ```
 
-The `conn.Loop()` call is required, because it attempts to receive packets and fire the appropriate events. This method returns `true` if it is still connected to the broker. You can break the loop and call `conn.Disconnect()` if it is done exchanging data with the connected broker.
+The `conn.Loop()` call is required, because it attempts to receive packets and fire the appropriate events. This method returns `true` if it is still connected to the broker. You can break the loop and call `conn.Disconnect()` if it is done exchanging data with the broker.
 
 When handling the received data in `HandlePublishReceived` do all you need to do with the data **before** the event handler execution finishes. If it ends successfully it is assumed that the data was processed correctly and a `PubAck` message is automatically sent to the broker.
 
