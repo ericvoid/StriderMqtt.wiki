@@ -48,7 +48,7 @@ The `conn.Loop()` call is required, because it attempts to receive packets and f
 
 When handling the received data in `HandlePublishReceived` do all you need to do with the data **before** the event handler execution finishes. If it ends successfully it is assumed that the data was processed correctly and a `PubAck` message is automatically sent to the broker.
 
-Otherwise, if the event handler throws an exception, the `MqttConnection` object won't handle it. And again, **if any exception is thrown within the event handling, it will rise from the `Loop` method**. In this case you should either handle the exceptions by yourself and/or let them through the `MqttConnection` stack and handle it after the connection is disposed.
+Otherwise, if the event handler throws an exception, the `MqttConnection` object won't handle it and the `PubAck` will not be sent. And again, **if any exception is thrown within the event handling, it will rise from the `Loop` method**. In this case you should either handle the exceptions by yourself and/or let them through the `MqttConnection` stack and handle it after the connection is disposed.
 
 ```C#
     try
