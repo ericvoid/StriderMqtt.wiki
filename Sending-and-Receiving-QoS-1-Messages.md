@@ -1,6 +1,6 @@
 Sending and receiving QoS 1 "At Least Once" messages is a little more complicated. In this level and above, you will need persistence, if you want to rely on the protocol guarantees.
 
-The library provides a built-in `InMemoryPersistence` class, but it is useless in most cases. You may use it if your application will never stop and the machine it is running will never shutdown. Otherwise you will require another option.
+The library provides a built-in `InMemoryPersistence` class, but it is useless in most cases. You may use it if your application will never stop and the machine it is running on will never shutdown. Otherwise you will require another option.
 
 A `SQLitePersistence` is also provided in a separate project. You also can implement your own by implementing `IMqttPersistence` interface, to suit to your needs.
 
