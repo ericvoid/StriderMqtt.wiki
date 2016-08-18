@@ -10,6 +10,6 @@ API / Lib usage
 Other documentation
 -------------------
 
-* Exception handling;
+* [Exception handling](/ericvoid/StriderMqtt/wiki/Exception-Handling);
 * Custom Persistency;
 * [Integration Tests](/ericvoid/StriderMqtt/wiki/Integration-Tests).
