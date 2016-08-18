@@ -47,3 +47,5 @@ The `MqttConnection` objects does not handle any exceptions (except for state cl
         }
     }
 ```
+
+This sample code is just a sample code. The presented nesting is an example of the logic for exception handling, and you shouldn't do it on you actual code. 
