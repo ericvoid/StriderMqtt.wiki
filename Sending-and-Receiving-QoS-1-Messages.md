@@ -4,7 +4,7 @@ The library provides a built-in `InMemoryPersistence` class, but it is useless i
 
 A `SQLitePersistence` is provided in a separate project. You also can implement your own by implementing `IMqttPersistence` interface, to suit to your needs.
 
-Please read "Sending and Receiving QoS 0 Messages" before continuing.
+Please read [Sending and Receiving QoS 0 Messages](https://github.com/ericvoid/StriderMqtt/wiki/Sending-and-Receiving-QoS-0-messages) before continuing.
 
 Sending Publishes
 -----------------
