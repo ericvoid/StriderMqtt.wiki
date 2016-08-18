@@ -48,7 +48,8 @@ The `Loop` method actually tries to receive MQTT packets from the broker, sends 
 ```C#
         while (conn.Loop())
         {
-            // publish, etc
+            // publish, etc...
+
             if (this.IsDataExchangeDone)
             {
                 break;
