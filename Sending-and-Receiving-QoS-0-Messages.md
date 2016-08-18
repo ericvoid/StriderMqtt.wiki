@@ -45,6 +45,19 @@ Now if we don't want to disconnect right away, we can do this:
 
 The `Loop` method actually tries to receive MQTT packets from the broker, sends `Ping` packets when required, and triggers events. You can break the loop and call `conn.Disconnect()` when it is done exchanging data with the broker.
 
+```C#
+        while (conn.Loop())
+        {
+            // publish, etc
+            if (this.IsDataExchangeDone)
+            {
+                break;
+            }
+        }
+
+        conn.Disconnect();
+```
+
 Subscribing and Receiving
 -------------------------
 
