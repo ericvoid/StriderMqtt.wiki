@@ -1,8 +1,6 @@
-There is one pitfall on quality of service level 2 (aka. Exactly Once) that I haven't seen documented anywhere. It is a persistence atomicity issue that can affect the receiving side. You should be wary of this if the receiving side is unstable and your application is sensible to duplicate messages.
+There is one pitfall on quality of service level 2 (aka. Exactly Once) that I haven't seen documented anywhere. It is a persistence atomicity issue that can affect the receiving side. You should be wary of this if the receiving side is unstable (such as telemetry devices and smartphones) and your application is sensible to duplicate messages.
 
 This issue is present on StriderMqtt client, and it also can affect other clients and brokers.
-
----
 
 ## The Issue
 
@@ -29,8 +27,16 @@ The following code snippet is a method called when Publish packet is received wi
         Send(new PubrecPacket() { PacketId = packet.PacketId });
     }
 
-As the second comment points out, `PublishReceived` event and `Persistence.RegisterIncomingFlow` should run in a single transaction.
+This method checks if the message was already received by calling `Persistence.IsIncomingFlowRegistered`. If the message wasn't received, it triggers the `PublishReceived` event and then registers the incoming flow calling `Persistence.RegisterIncomingFlow`.
 
-(incomplete)
+If the process dies during `Persistence.RegisterIncomingFlow` and it is unable to completely write the entry on the storage (SSD, HD, etc), your application will be in a bad state. In other words, the application received and processed the message, but the client was unable to register that the message was received. When the client reconnects, the broker will retry to send the message, and the client will handle it as the message wasn't received previously.
+
+Someone could say "then swap those lines of code, first register the incoming flow and then trigger the event". This would be worse in unstable environments, because if the process dies during the event handling there will already be an entry for the incoming flow. So when the broker retries to send the message it will be ignored. 
 
 ## Solutions
+
+The ideal was that both `PublishReceived` and `RegisterIncomingFlow` are called within a single transaction. But I preferred to not bring this responsibility to StriderMqtt, because I think it is an issue of the protocol. MQTT 3.1.1 specification requires to run the protocol over TCP (or other transport layer that guarantees delivery and ordering), but it makes no mention of requiring a transaction-capable database in both ends to support QoS 2.
+
+One solution is to make a duplicity check on the application layer. When storing the data, also store the associated packet id so it can be verified for duplicity. Remember that if more than one write is done in the persistence you should do it in one transaction.
+
+Another solution on the application layer is to make the receive operation "idem potent". In other words, if you receive same message repeatedly the final state will be the same.
