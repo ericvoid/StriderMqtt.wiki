@@ -1,4 +1,4 @@
-There is one pitfall on quality of service level 2 (aka. Exactly Once) that I haven't seen documented anywhere. It is a persistence atomicity issue that can affect the receiving side. You should be wary of this if the receiving side is unstable (such as telemetry devices and smartphones) and your application is sensible to duplicate messages.
+There is one pitfall on quality of service level 2 (aka. Exactly Once) that I didn't see documented anywhere. It is a persistence atomicity issue that can affect the receiving side. You should be wary of this if the receiving side is unstable (such as telemetry devices and smartphones) and your application is sensible to duplicate messages.
 
 This issue is present on StriderMqtt client, and it also can affect other clients and brokers.
 
