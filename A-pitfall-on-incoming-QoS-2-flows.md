@@ -6,6 +6,7 @@ This issue is present on StriderMqtt client, and it also can affect other client
 
 The following code snippet is a method called when Publish packet is received with QoS level 2. It is an actual code from StriderMqtt's `MqttConnection` class. 
 
+```C#
     void OnQos2PublishReceived(PublishPacket packet)
     {
         if (!Persistence.IsIncomingFlowRegistered(packet.PacketId))
@@ -26,6 +27,7 @@ The following code snippet is a method called when Publish packet is received wi
 
         Send(new PubrecPacket() { PacketId = packet.PacketId });
     }
+```
 
 This method checks if the message was already received by calling `Persistence.IsIncomingFlowRegistered`. If the message wasn't received, it triggers the `PublishReceived` event and then registers the incoming flow calling `Persistence.RegisterIncomingFlow`.
 
