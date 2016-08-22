@@ -4,7 +4,7 @@ This issue is present on StriderMqtt client, and it also can affect other client
 
 ---
 
-## The pitfall
+## The Issue
 
 The following code snippet is a method called when Publish packet is received with QoS level 2. It is an actual code from StriderMqtt's `MqttConnection` class. 
 
@@ -32,3 +32,5 @@ The following code snippet is a method called when Publish packet is received wi
 As the second comment points out, `PublishReceived` event and `Persistence.RegisterIncomingFlow` should run in a single transaction.
 
 (incomplete)
+
+## Solutions
