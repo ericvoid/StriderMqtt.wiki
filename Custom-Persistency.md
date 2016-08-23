@@ -1,6 +1,6 @@
 If neither `InMemoryPersistence` or `SqlitePersistence` classes suits your requirements or environment, you can do your own persistence class by implementing `IMqttPersistence` interface.
 
-Persistence is required if you require the guarantees in QoS levels 1 (at least once) and 2 (exactly once).
+Persistence is needed if you require the guarantees in QoS levels 1 (at least once) and 2 (exactly once).
 
 In QoS level 0 there are no guarantees, so messages can be lost. In the next level (QoS 1) the protocol guarantees you won't lose messages: duplicate messages are sent to assure the other end received it. In the last level (QoS 2) you will receive every message exactly once, with no message loss or duplicity (duplicates are sent to assure the message was received by the other end, and the receiving side must be capable to detect these dups).
 
