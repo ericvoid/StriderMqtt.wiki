@@ -4,7 +4,7 @@ Persistence is needed if you require the guarantees in QoS levels 1 (at least on
 
 In QoS level 0 there are no guarantees, so messages can be lost. In the next level (QoS 1) the protocol guarantees you won't lose messages: duplicate messages are sent to assure the other end received it. In the last level (QoS 2) you will receive every message exactly once, with no message loss or duplicity (duplicates are sent to assure the message was received by the other end, and the receiving side must be capable to detect these dups).
 
-In the quality of service level 1 you only need to implement the `LastOutgoingPacketId` property and the outgoing flow methods. The incoming flow methods aren't used for this level.
+In the quality of service level 1 you only need to implement the `LastOutgoingPacketId` property and the outgoing flow methods. The incoming flow methods aren't used for this level. The MQTT client (and the broker) SHOULDN'T do any efforts to detect duplicity on the received messages. Duplicity check MAY be done on application level.
 
 In the quality of service level 2 you need to implement all the methods.
 
@@ -19,6 +19,8 @@ See `InMemoryPersistence` and `SqlitePersistence` for sample implementations.
 **Attention:** All the methods MUST flush the data to the persistence synchronously (before they return).
 
 ## Outgoing Flows
+
+The following methods keep track of the outgoing flows, and used for retrials upon reconnection.
 
 **`ushort LastOutgoingPacketId { get; set; }`**
 
@@ -55,13 +57,19 @@ Should delete an `OutgoingFlow` object matched by the given packet id (or mark i
 
 ## Incoming Flows
 
+The following methods are used for Quality of Service level 2 (Exactly Once). They keep track of the incoming packet ids, and to check if duplicates were received or not.
+
 **`void RegisterIncomingFlow(ushort packetId);`**
 
-Should persist the given packet id in an "incoming packet ids" set. The data structure should behave like a set, it mustn't contain multiple entries of the same value. Used only for quality of service 2.
+Should persist the given packet id in an "incoming packet ids" set. The data structure should behave like a set, it mustn't contain multiple entries of the same value.
+
+This method is called when a `Publish` packet is received with QoS 2.
 
 **`void ReleaseIncomingFlow(ushort packetId);`**
 
-Should remove the given packet id from the "incoming packet ids" set. If many entries of that packet id is found, remove them all. Used only for QoS 2.
+Should remove the given packet id from the "incoming packet ids" set. If many entries of that packet id is found, remove them all.
+
+This method is called when a `PubRel` packet is received. Used only for QoS 2.
 
 **`bool IsIncomingFlowRegistered(ushort packetId);`**
 
