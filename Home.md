@@ -10,8 +10,8 @@ API / Lib usage
 Other documentation
 -------------------
 
-* [Exception handling](/ericvoid/StriderMqtt/wiki/Exception-Handling);
-* Custom Persistency;
-* How to inflight > 1;
+* [Exception Handling](/ericvoid/StriderMqtt/wiki/Exception-Handling);
+* [Custom Persistency](/ericvoid/StriderMqtt/wiki/Custom-Persistency);
+* How to Inflight > 1;
 * [StrideMqtt's Integration Tests](/ericvoid/StriderMqtt/wiki/Integration-Tests);
 * [A pitfall on incoming QoS 2 flows](/ericvoid/StriderMqtt/wiki/A-pitfall-on-incoming-QoS-2-flows).
