@@ -42,3 +42,14 @@ The ideal was that both `PublishReceived` and `RegisterIncomingFlow` are called 
 One solution is to make a duplicity check on the application layer. When storing the data, also store the associated packet id so it can be verified for duplicity. Remember that if more than one write is done in the persistence you should do it in one transaction.
 
 Another solution on the application layer is to make the receive operation "idem potent". In other words, if you receive same message repeatedly the final state will be the same.
+
+## (addendum)
+
+When sending a `Publish` packet in QoS 1 or 2, there also can be a similar problem on the application level. Consider the following snippet:
+
+    conn.Publish(myObject.ToPublish());
+    this.MarkAsPublished(myObject);
+
+If the process dies during `MarkAsPublished`, there will also be a state issue (the data went through the network, but it was registered as not published on the application).
+
+Write more on this later (and change title to "MQTT pitfalls").
