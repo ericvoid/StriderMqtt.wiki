@@ -29,9 +29,9 @@ The following code snippet is a method called when Publish packet is received wi
     }
 ```
 
-This method checks if the message was already received by calling `Persistence.IsIncomingFlowRegistered`. If the message wasn't received, it triggers the `PublishReceived` event (handing the publish packet to the application layer) and then registers the incoming flow calling `Persistence.RegisterIncomingFlow`.
+This method checks if the message was already received by calling `Persistence.IsIncomingFlowRegistered`. If the message wasn't received, it triggers the `PublishReceived` event (handing the publish packet to the application layer) and then registers the incoming flow calling `Persistence.RegisterIncomingFlow`. At last, it sends a `PubRec` response packet.
 
-If the process dies during `Persistence.RegisterIncomingFlow` and it is unable to completely write the entry on the storage (SSD, HD, etc), your application will be in a bad state. In other words, the application received and processed the message, but the client was unable to register that the message was received. When the client reconnects, the broker will retry to send the message, and the client will handle it as the message wasn't received previously.
+If the process dies during the second step (`Persistence.RegisterIncomingFlow` call) and it is unable to completely write the entry on the storage (SSD, HD, etc), your application will be in a bad state. In other words, the application received and processed the message, but the client was unable to register that the message was received. When the client reconnects, the broker will retry to send the message, and the client will handle it as the message wasn't received previously.
 
 Someone could say "then swap those lines of code, first register the incoming flow and then trigger the event". This would be worse in unstable environments, because if the process dies during the event handling there will already be an entry for the incoming flow. So when the broker retries to send the message it will be ignored and the associated data will be lost.
 
