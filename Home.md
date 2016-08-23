@@ -5,7 +5,7 @@ API / Lib usage
 
 * [Sending and Receiving QoS 0 Messages](/ericvoid/StriderMqtt/wiki/Sending-and-Receiving-QoS-0-messages);
 * [Sending and Receiving QoS 1 Messages](/ericvoid/StriderMqtt/wiki/Sending-and-Receiving-QoS-1-Messages);
-* Sending and Receiving QoS 2 (coming soon).
+* [Sending and Receiving QoS 2 Messages](/ericvoid/StriderMqtt/wiki/Sending-and-Receiving-QoS-2-Messages).
 
 Other documentation
 -------------------
