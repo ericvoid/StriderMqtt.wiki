@@ -16,7 +16,7 @@ See `InMemoryPersistence` and `SqlitePersistence` for sample implementations.
 
 # IMqttPersistence
 
-Attention: **All the methods MUST flush the data to the persistence synchronously (before they return).**
+**Attention:** All the methods MUST flush the data to the persistence synchronously (before they return).
 
 ## Outgoing Flows
 
