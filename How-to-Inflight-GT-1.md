@@ -4,13 +4,19 @@ To refresh our memories, the qualities of service are as follows:
 
 * QoS 0 - At most once: the sender part will send the message at most once, and if the broker doesn't receive it, the message is lost forever (and it shouldn't be a problem - a new message replacing it will be sent soon);
 * QoS 1 - At least once: the sender part will send the message at least once, a duplicate message will be sent in the case of connection loss:
-  * eg: A B C [connection lost] C D E ...;
+  * eg: `A B C [connection lost] C D E ...` (C was sent twice);
   * although the sender part will send a duplicate message with DUP flag on, the receiving part should not discard it;
 * QoS 2 - Exactly once: the receiving part should receive the message only once:
   * in the case of connection loss during the first round (publish - pubrec), the sender part will send a duplicate publish and the receiving part shouldn't produce a duplicate;
   * in the case of connection loss during the second round (pubrel - pubcomp), the sender part will send the pubrel again and the receiving part shouldn't produce a duplicate.
 
-Overall safe logic:
+In QoS 0 there is no concern about in-flight messages because there are no replies and no guarantees.
+
+In QoS 1 the limit of in-flight messages is one. If more than one in-flight message is sent, you can end up shuffling the messages. Eg. `A B C D [connection lost] C D E...` both C and D messages can be received and it MUST NOT happen.
+
+In QoS 2 the limit of in-flight messages is 65534, but the safest option is to use 2 (carefully).
+
+Overall safe logic (on the sender perspective):
 
     On QoS 0 PUBLISH sent:
         Start next flow (no in-flight messages)
@@ -66,4 +72,4 @@ When resuming flows during re-connection, always send the PUBREL packet before t
 
 ## Arbitrary In-flight Messages On QoS 2
 
-Depending on the **receiving part** implementation an arbitrary number of in-flight flows are allowed.
+Depending on the **receiving part** implementation an arbitrary number of in-flight flows are allowed when using QoS 2.
