@@ -12,7 +12,7 @@ To refresh our memories, the qualities of service are as follows:
 
 In QoS 0 there is no concern about in-flight messages because there are no replies and no guarantees.
 
-In QoS 1 the limit of in-flight messages is one. If more than one in-flight message is sent, you can end up shuffling the messages. Eg. `A B C D [connection lost] C D E...` both C and D messages can be received and it MUST NOT happen.
+In QoS 1 the limit of in-flight messages is one. If more than one in-flight message is sent, you can end up shuffling the messages. Eg. `A B C D [connection lost] C D E...` both C and D messages can be received repeatedly and it MUST NOT happen.
 
 In QoS 2 the limit of in-flight messages is 65534. But if the receiving part is not very reliable, in the terms of the protocol guarantees, it is safer to use 2 simultaneous in-flight flows - **carefully**.
 
