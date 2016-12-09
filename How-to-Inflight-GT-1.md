@@ -68,7 +68,7 @@ QoS 2 reply shuffle example:
     PUBLISH:3  -->
                ...
 
-This way the receiving part will not lose the messages ordering, if it is implemented correctly.
+This way the receiving part will not lose the messages ordering, unless the receiving part implementation is very bad.
 
 When resuming flows during re-connection, always send the PUBREL packet before the PUBLISH packet.
 
