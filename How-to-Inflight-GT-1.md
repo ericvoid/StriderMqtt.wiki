@@ -7,14 +7,16 @@ To refresh our memories, the qualities of service are as follows:
   * eg: `A B C [connection lost] C D E ...` (C was sent twice);
   * although the sender part will send a duplicate message with DUP flag on, the receiving part should not discard it;
 * QoS 2 - Exactly once: the receiving part should receive the message only once:
-  * in the case of connection loss during the first round (publish - pubrec), the sender part will send a duplicate publish and the receiving part shouldn't produce a duplicate;
-  * in the case of connection loss during the second round (pubrel - pubcomp), the sender part will send the pubrel again and the receiving part shouldn't produce a duplicate.
+  * in the case of connection loss during the first round trip (publish - pubrec), the sender part will send a duplicate publish and the receiving part shouldn't produce a duplicate;
+  * in the case of connection loss during the second round trip (pubrel - pubcomp), the sender part will send the pubrel again and the receiving part shouldn't produce a duplicate.
 
 In QoS 0 there is no concern about in-flight messages because there are no replies and no guarantees.
 
 In QoS 1 the limit of in-flight messages is one. If more than one in-flight message is sent, you can end up shuffling the messages. Eg. `A B C D [connection lost] C D E...` both C and D messages can be received and it MUST NOT happen.
 
-In QoS 2 the limit of in-flight messages is 65534, but the safest option is to use 2 (carefully).
+In QoS 2 the limit of in-flight messages is 65534. But if the receiving part is not very reliable, in the terms of the protocol guarantees, it is safer to use 2 simultaneous in-flight flows - **carefully**.
+
+It is probable that if two flows are NOT doing the same round trip stage there will be no problems. In other words, only one flow is in the publish-pubrec stage at the same time, and only one flow is in the pubrel-pubcomp stage at the same time. But if you want it to be the safest and keep it simple, go for 1 in-flight message (sacrificing the throughput).
 
 Overall safe logic (on the sender perspective):
 
@@ -26,6 +28,7 @@ Overall safe logic (on the sender perspective):
 
     On PUBREC (QoS 2) packet received:
         if next flow is QoS 2 and the current flow is the only flow in progress:
+            Send PUBREL
             Start next (two in-flight messages)
 
     On PUBCOMP (QoS 2) packet received:
@@ -33,7 +36,7 @@ Overall safe logic (on the sender perspective):
             Start next (one in-flight msgs)
         if there is only one flow in progress
                 and it is QoS 2
-                and the corresponding PUBREC was received
+                and the corresponding PUBREL was sent
                 and the next flow is QoS 2:
             Start next (two in-flight messages)
             # for the case when the receiving part does not reply in order
