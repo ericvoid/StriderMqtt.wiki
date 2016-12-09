@@ -48,7 +48,7 @@ Two QoS 2 inflight flows diagram:
     PUBLISH:2  -->
                <--  PUBCOMP:1
                <--  PUBREC:2
-    PUBREL:2   -->
+    PUBREL:2   -->            (send the pubrel before the publish)
     PUBLISH:3  -->
     and so on  ...
 
