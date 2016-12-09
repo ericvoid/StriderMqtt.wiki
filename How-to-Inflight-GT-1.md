@@ -75,4 +75,26 @@ When resuming flows during re-connection, always send the PUBREL packet before t
 
 ## Arbitrary In-flight Messages On QoS 2
 
-Depending on the **receiving part** implementation an arbitrary number of in-flight flows are allowed when using QoS 2.
+If the sending part and the receiving part are implemented accordingly, the limit of in-flight messages is QoS 2 level is 65534.
+
+In this level, the meaning of the exchanged packets are:
+
+* PUBLISH - the message contained in the payload should be forwarded to the clients subscribed to the given topic, and if this packet was already received just ignore it (pubrec reply expected anyways);
+* PUBREC - the PUBLISH packet was received and the message was (or will be) processed accordingly;
+* PUBREL - release the packet id so the when another PUBLISH packet containing this id is received it is considered new (not duplicate); in the case the packet id is already released just ignore it (pubcomp reply expected anyways);
+* PUBCOMP - the packet id was released and the current flow is completed.
+
+The following must be true to support (mostly) unbounded quantity of in-flight messages:
+
+* the sending part always send publishes and pubrels in the correct order (considering that there will be connection loss);
+* on re-connection resuming publishes are always sent before the new publishes;
+* on re-connection resuming pubrels are always sent before the reply pubrels;
+* the receiving part processes the messages respecting the order that they were received (ignoring duplicate publishes and pubrels);
+
+For example, if sender sends the following publishes:
+
+    p1, p2, p3, p4 [connection loss] p2, p3, p4, p5 [x] p4, p5, p6 ...
+
+The receiving part MUST process it as `p1, p2, p3, p4, p5, p6 ...`. And the same accounts for pubrels.
+
+And finally the main drawback of multiple in-flight messages are waste of network usage (if this is a concern) and persistence storage limits (in the case of clients mainly).
