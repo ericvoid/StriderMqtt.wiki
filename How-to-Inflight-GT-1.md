@@ -1,18 +1,29 @@
 Inflight flows count is controlled by the sending side. That is, the client when it is sending to the broker, or the broker when it is sending to a client.
 
-Overall logic:
+Overall safe logic:
 
-* QoS 0 PUBLISH sent -> publish next (no in-flight flows)
-* PUBACK (QoS 1) message received -> publish next (one in-flight message)
-* PUBREC (QoS 2) message received:
-    * if next message is QoS 2 and the current flow is the only flow in progress:
-        * -> publish next (two in-flight msgs)
-* PUBCOMP (QoS 2) message received:
-    * if there are no more flows in progress:
-         * -> publish next (one in-flight msgs)
+    On QoS 0 PUBLISH sent:
+        Start next flow (no in-flight messages)
+
+    On PUBACK (QoS 1) packet received:
+        Start next flow (1 in-flight message)
+
+    On PUBREC (QoS 2) packet received:
+        if next flow is QoS 2 and the current flow is the only flow in progress:
+            Start next (two in-flight messages)
+
+    On PUBCOMP (QoS 2) packet received:
+        if there are no more flows in progress:
+            Start next (one in-flight msgs)
+        if there is only one flow in progress
+                and it is QoS 2
+                and the corresponding PUBREC was received
+                and the next flow is QoS 2:
+            Start next (two in-flight messages)
+            # for the case when the receiving part does not reply in order
 
 
-QoS 2 - Two inflight flows diagram (safest):
+Two QoS 2 inflight flows diagram:
 
     sender          receiver
     PUBLISH:1  --> 
@@ -25,4 +36,24 @@ QoS 2 - Two inflight flows diagram (safest):
     PUBLISH:3  -->
     and so on  ...
 
-(it seems that on QoS 2 you can have an arbitrary number of inflight flows)
+QoS 2 reply shuffle example:
+
+    sender          receiver
+    PUBLISH:1  --> 
+               <--  PUBREC:1
+    PUBREL:1   -->
+    PUBLISH:2  -->
+               <--  PUBREC:2  (publish reply sent before the pubrel reply)
+               <--  PUBCOMP:1
+    PUBREL:2   -->
+    PUBLISH:3  -->
+               ...
+
+This way the receiving part will not lose the messages ordering, if it is implemented correctly.
+
+When resuming flows during re-connection, always send the PUBREL packet before the PUBLISH packet.
+
+
+## Arbitrary In-flight Messages On QoS 2
+
+Depending on the **receiving part** implementation an arbitrary number of in-flight flows are allowed.
