@@ -12,6 +12,10 @@ Other documentation
 
 * [Exception Handling](/ericvoid/StriderMqtt/wiki/Exception-Handling);
 * [Custom Persistency](/ericvoid/StriderMqtt/wiki/Custom-Persistency);
-* [How to Inflight > 1](/ericvoid/StriderMqtt/wiki/How-to-Inflight-GT-1);
 * [StrideMqtt's Integration Tests](/ericvoid/StriderMqtt/wiki/Integration-Tests);
+
+On the protocol
+---------------
+
+* [How to Inflight > 1](/ericvoid/StriderMqtt/wiki/How-to-Inflight-GT-1);
 * [A pitfall on incoming QoS 2 flows](/ericvoid/StriderMqtt/wiki/A-pitfall-on-incoming-QoS-2-flows).
