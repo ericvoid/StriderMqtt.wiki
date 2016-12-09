@@ -1,4 +1,14 @@
-Inflight flows count is controlled by the sending side. That is, the client when it is sending to the broker, or the broker when it is sending to a client.
+Inflight flows count is controlled by the sending side. That is, the client when it is sending to the broker, or the broker when it is sending to a client. The in-flight flows count is closely tied to the quality of service guarantees.
+
+To refresh our memories, the qualities of service are as follows:
+
+* QoS 0 - At most once: the sender part will send the message at most once, and if the broker doesn't receive it, the message is lost forever (and it shouldn't be a problem - a new message replacing it will be sent soon);
+* QoS 1 - At least once: the sender part will send the message at least once, a duplicate message will be sent in the case of connection loss:
+  * eg: A B C [connection lost] C D E ...;
+  * although the sender part will send a duplicate message with DUP flag on, the receiving part should not discard it;
+* QoS 2 - Exactly once: the receiving part should receive the message only once:
+  * in the case of connection loss during the first round (publish - pubrec), the sender part will send a duplicate publish and the receiving part shouldn't produce a duplicate;
+  * in the case of connection loss during the second round (pubrel - pubcomp), the sender part will send the pubrel again and the receiving part shouldn't produce a duplicate.
 
 Overall safe logic:
 
