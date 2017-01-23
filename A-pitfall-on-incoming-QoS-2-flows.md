@@ -41,7 +41,7 @@ The best would be to run both `PublishReceived` and `RegisterIncomingFlow` withi
 
 One solution is to make a duplicity check on the application layer. When storing the data, also store the associated packet id so it can be verified for duplicity. Remember that if more than one write is done in this case you should do it in one transaction.
 
-Another solution on the application layer is to make the receive operation "idem potent". In other words, if you receive same message repeatedly the final state will be the same. But again, you *application* should be able to do that.
+Another solution on the application layer is to make the receive operation "idem potent". In other words, if you receive same message repeatedly the final state will be the same. But again, **your application** should be able to do that.
 
 ## (addendum)
 
