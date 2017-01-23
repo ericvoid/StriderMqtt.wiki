@@ -20,15 +20,15 @@ The `MqttConnection` objects does not handle any exceptions (except for state cl
             finally
             {
                 // this `try {} finally {}` is required for
-                // event unbinding / avoid memory leaks
+                // event unbinding / avoid memory leakage
                 conn.PublishReceived -= HandlePublishReceived;
             }
         }
     }
-    catch
+    catch (/* ... */)
     {
-        // Handle exceptions that means "bad connection state" should be handled in
-        // this level, letting the connection dispose and halt.
+        // Exceptions that means "bad connection state" should be handled in
+        // this level, letting the connection halt and dispose.
     }
 
     // ...
@@ -44,8 +44,10 @@ The `MqttConnection` objects does not handle any exceptions (except for state cl
             // Handle exceptions here when it's safe to continue (eg. the
             // application message content couldn't be handled correctly,
             // but it's ok to keep calm and carry on).
+            // Exceptions that aren't handled here are also not handled
+            // by the library, and will raise from the `Loop` method call.
         }
     }
 ```
 
-This sample code is just a sample code. The presented nesting is an example of the logic for exception handling, and you shouldn't do it on you actual code. 
+This sample code is just a sample code. The presented nesting is an example of the logic for exception handling, and you should adapt it on you actual code.
