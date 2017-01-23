@@ -9,7 +9,7 @@ Please read [Sending and Receiving QoS 0 Messages](https://github.com/ericvoid/S
 Sending Publishes
 -----------------
 
-* `conn.Loop()` call is required;
+* `conn.Loop()` call is required to send and receive packets;
 * when constructing a new `PublishPacket`, set `QosLevel` to `MqttQos.AtMostOnce';
 * do not call `conn.Send` when `conn.IsPublishing == true` (to avoid loss of order);
 * add an event handler to `conn.PublishSent` to be notified when the `PubAck` packet arrives.
@@ -20,7 +20,8 @@ Subscribing and Receiving
 If you read the "Sending and Receiving QoS 0 Messages" document, subscribing and receiving QoS 1 messages will not be a surprise.
 
 ```C#
-    using (var conn = new MqttConnection(connArgs))
+    using (var pers = new SqlitePersistence("mqtt.sqlite3"))
+    using (var conn = new MqttConnection(connArgs, pers))
     {
         conn.PublishReceived += HandlePublishReceived;
         conn.Subscribe(new SubscribePacket()
@@ -44,7 +45,9 @@ If you read the "Sending and Receiving QoS 0 Messages" document, subscribing and
     }
 ```
 
-The `conn.Loop()` call is required, because it attempts to receive packets and fire the appropriate events. This method returns `true` if it is still connected to the broker. You can break the loop and call `conn.Disconnect()` if it is done exchanging data with the broker.
+If you set `connArgs.CleanSession = False` you will need to provide persistence. Provide at least an `InMemoryPersistence` object to ensure the protocol's guarantees in the lifetime of the process, or a more durable persistence, such as `SqlitePersistence`, according to your needs.
+
+The `conn.Loop()` call is required, because it attempts to receive packets and fire the appropriate events. This method returns `true` if it is still connected to the broker. You can break the loop and call `conn.Disconnect()` when it is done exchanging data with the broker.
 
 When handling the received data in `HandlePublishReceived` do all you need to do with the data **before** the event handler execution finishes. If it ends successfully it is assumed that the data was processed correctly and a `PubAck` message is automatically sent to the broker.
 
