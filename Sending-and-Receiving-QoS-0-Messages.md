@@ -26,6 +26,8 @@ Use the `MqttConnectionArgs` to set the options like client id, host name and th
 
 In the following line we instantiate a `MqttConnection` with the arguments we set previously. Follow the `using` pattern to ensure its disposal. If the connection is made it enters the block, otherwise the constructor throws an exception. Then we send the "Hello World!" message to 'my/test/topic' topic. Finally it will disconnect and quit the block.
 
+Do not reuse `MqttConnection` objects. It is meant to be disposed after the connection closes.
+
 Keeping It Connected
 --------------------
 
