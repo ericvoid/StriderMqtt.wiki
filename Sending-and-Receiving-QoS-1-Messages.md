@@ -12,6 +12,7 @@ Sending Publishes
 * `conn.Loop()` call is required to send and receive packets;
 * when constructing a new `PublishPacket`, set `QosLevel` to `MqttQos.AtMostOnce';
 * do not call `conn.Send` when `conn.IsPublishing == true` (to avoid loss of order);
+    * if you do that the connection *will not* complain or throw exceptions, but you will be disrupting the protocol;
 * add an event handler to `conn.PublishSent` to be notified when the `PubAck` packet arrives.
 
 Subscribing and Receiving
