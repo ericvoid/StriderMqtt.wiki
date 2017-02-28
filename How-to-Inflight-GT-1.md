@@ -17,7 +17,7 @@ In QoS 1 the limit of in-flight messages is one. If more than one in-flight mess
 In QoS 2 the limit of in-flight messages depends on the implementation of both receiving and sending sides. Most clients and brokers only implement up to QoS 1, and there are some software that has poor implementation of the last level. The limits can be:
 
 * 65534: only bounded by the maximum value of packet ids (both sending and receiving parts should have the **correct implementation of protocol**, and the client must have enough storage and network resources to send and/or receive so many "simultaneous" messages);
-* Two: a safer alternative when the receiving side is not very reliable, but a quite complex;
+* Two: a safer alternative when the receiving side is not very reliable, but a quite complex to implement;
 * One: if you want it to be the safest and keep it simple, go for 1 in-flight message - sacrificing the messages throughput.
 
 
