@@ -18,6 +18,12 @@ See `InMemoryPersistence` and `SqlitePersistence` for sample implementations.
 
 **Attention:** All the methods MUST flush the data to the persistence synchronously (before they return).
 
+## Session Related
+
+**`void Clear();`**
+
+Clear all persisted data for the current session. This is called when a connection is made with `CleanSession` set, after the connection is established and also after it is closed.
+
 ## Outgoing Flows
 
 The following methods keep track of the outgoing flows, and used for retrials upon reconnection.
