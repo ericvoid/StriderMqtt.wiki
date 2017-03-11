@@ -12,11 +12,11 @@ First of all let's establish a MQTT connection and publish a "hello world" messa
 
     using (var conn = new MqttConnection(connArgs))
     {
-        conn.Publish(new PublishPacket() {
-            QosLevel = MqttQos.AtMostOnce,
-            Topic = "my/test/topic",
-            Message = Encoding.UTF8.GetBytes("Hello world!")
-        });
+        conn.Connect();
+
+        conn.Publish("my/test/topic",
+            Encoding.UTF8.GetBytes("Hello world!"),
+            QosLevel = MqttQos.AtMostOnce);
 
         conn.Disconnect();
     }
@@ -24,9 +24,9 @@ First of all let's establish a MQTT connection and publish a "hello world" messa
 
 Use the `MqttConnectionArgs` to set the options like client id, host name and the port. It also support many more arguments like user name, password, will message, keep alive period, protocol version and so on.
 
-In the following line we instantiate a `MqttConnection` with the arguments we set previously. Follow the `using` pattern to ensure its disposal. If the connection is made it enters the block, otherwise the constructor throws an exception. Then we send the "Hello World!" message to 'my/test/topic' topic. Finally it will disconnect and quit the block.
+In the following line we instantiate a `MqttConnection` with the arguments we set previously. Follow the `using` pattern to ensure its disposal. The first thing to do in the block is to call the `Connect` method. Then we send the "Hello World!" message to 'my/test/topic' topic by calling the `Publish` method. And lastly `Disconnect` is called before quitting the block.
 
-Do not reuse `MqttConnection` objects. It is meant to be disposed after the connection closes.
+Do not reuse `MqttConnection` objects. It is meant to be disposed once the connection closes.
 
 Keeping It Connected
 --------------------
@@ -36,6 +36,8 @@ Now if we don't want to disconnect right away, we can do this:
 ```C#
     using (var conn = new MqttConnection(connArgs))
     {
+        conn.Connect();
+
         while (conn.Loop() && this.CanKeepConnected)
         {
             // do your stuff
@@ -69,12 +71,11 @@ To subscribe to topics and receive messages from the MQTT broker, bind to the `P
 ```C#
     using (var conn = new MqttConnection(connArgs))
     {
+        conn.Connect();
+
         conn.PublishReceived += HandlePublishReceived;
-        conn.Subscribe(new SubscribePacket()
-        {
-            Topics = new string[] { "my/subscription/topic" },
-            QosLevels = new MqttQos[] { MqttQos.AtMostOnce }
-        });
+        conn.Subscribe(new string[] { "my/subscription/topic" },
+            new MqttQos[] { MqttQos.AtMostOnce });
 
         while (conn.Loop())
         {
@@ -100,6 +101,7 @@ If you need to know whether the subscription succeeded or not, bind to the `Suba
 ```C#
     using (var conn = new MqttConnection(connArgs))
     {
+        conn.Connect();
         conn.SubackReceived += HandleSubackReceived;
         // ...
     }
@@ -120,6 +122,7 @@ Last but not least, remember to unbind the events:
 ```C#
     using (var conn = new MqttConnection(connArgs))
     {
+        conn.Connect();
         try
         {
             // bind events
