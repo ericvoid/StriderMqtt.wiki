@@ -5,6 +5,7 @@ The `MqttConnection` objects does not handle any exceptions (except for state cl
     {
         using (var conn = new MqttConnection(connArgs))
         {
+            conn.Connect();
             try
             {
                 conn.PublishReceived += HandlePublishReceived;
