@@ -24,6 +24,7 @@ If you read the "Sending and Receiving QoS 0 Messages" document, subscribing and
     using (var pers = new SqlitePersistence("mqtt.sqlite3"))
     using (var conn = new MqttConnection(connArgs, pers))
     {
+        conn.Connect();
         conn.PublishReceived += HandlePublishReceived;
         conn.Subscribe(new SubscribePacket()
         {
