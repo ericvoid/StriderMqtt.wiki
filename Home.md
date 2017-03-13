@@ -12,6 +12,7 @@ Other documentation
 
 * [Exception Handling](/ericvoid/StriderMqtt/wiki/Exception-Handling);
 * [Custom Persistency](/ericvoid/StriderMqtt/wiki/Custom-Persistency);
+* Custom Transport;
 * [StrideMqtt's Integration Tests](/ericvoid/StriderMqtt/wiki/Integration-Tests);
 
 On the protocol
