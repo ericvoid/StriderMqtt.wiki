@@ -1,4 +1,8 @@
-There is one pitfall on quality of service level 2 (aka. Exactly Once) that I didn't see documented anywhere. It is a persistence atomicity issue that can affect the receiving side. You should be wary of this if the receiving side is unstable (such as telemetry devices and smartphones) and your application is sensible to duplicate messages.
+*TLDR*: you may receive duplicate messages without the DUP flag set, so if your application is sensitive to duplicate data you need to verify for duplicity on the application level without relying on the DUP flag.
+
+## Summary
+
+There is one pitfall on the protocol's quality of service level 2 (aka. Exactly Once) that I didn't see documented anywhere. It is a persistence atomicity issue that can affect the receiving side. You should be wary of this if the receiving side is unstable (such as telemetry devices and smartphones) and your application is sensible to duplicate messages.
 
 This issue is present on StriderMqtt client, and it also can affect other clients and brokers.
 
@@ -35,6 +39,15 @@ If the process dies during the second step (`Persistence.RegisterIncomingFlow` c
 
 Someone could say "then swap those lines of code, first register the incoming flow and then trigger the event". This would be worse in unstable environments, because if the process dies during the event handling there will already be an entry for the incoming flow. So when the broker retries to send the message it will be ignored and the associated data will be lost.
 
+Others could say to process the payload on the PUBREL/PUBCOMP stage. But the exact same issue would happen:
+
+1. PUBREL received;
+2. Handle the payload;
+3. Release the related packet id;
+4. send PUBCOMP
+
+If the payload is successfully handled, but the receiver fails to release the packet id (and PUBCOMP is not sent), the payload will be handled again when the sender retries to PUBREL in the future.
+
 ## Solutions
 
 The best would be to run both `PublishReceived` and `RegisterIncomingFlow` within a single transaction. But I preferred to not bring this responsibility to StriderMqtt, because we can't assume or impose that both application data and MQTT client's persistence data are stored in the same database, or in the same file, or even in the same storage unit. Besides, MQTT 3.1.1 specification makes no mention of requiring a transaction-capable database in both ends to support QoS 2.
@@ -50,6 +63,8 @@ When sending a `Publish` packet in QoS 1 or 2, there also can be a similar probl
     conn.Publish(myObject.ToPublish());
     this.MarkAsPublished(myObject);
 
-If the process dies during `MarkAsPublished`, there will also be a state issue (the data went through the network, but it was registered as not published on the application).
+`MarkAsPublished` can execute the code that marks the message as already sent (so it can flag packets appropriately in the occasion of retrial), or to remove the packet from an outgoing queue, or etc.
+
+If the process dies during `MarkAsPublished`, there will also be a state issue (the data went through the network, but it was registered as not published).
 
 Write more on this later (and change title to "MQTT pitfalls").
