@@ -1,4 +1,4 @@
-*TLDR*: you may receive duplicate messages without the DUP flag set, so if your application is sensitive to duplicate data you need to verify for duplicity on the application level without relying on the DUP flag.
+**TLDR**: you may receive duplicate messages without the DUP flag set, so if your application is sensitive to duplicate data you need to verify for duplicity on the application level without relying on the DUP flag.
 
 ## Summary
 
@@ -46,7 +46,7 @@ Others could say to process the payload on the PUBREL/PUBCOMP stage. But the exa
 3. Release the related packet id;
 4. send PUBCOMP
 
-If the payload is successfully handled, but the receiver fails to release the packet id (and PUBCOMP is not sent), the payload will be handled again when the sender retries to PUBREL in the future.
+If the payload is successfully handled, but the receiver fails to release the packet id (and PUBCOMP is not sent), when the sender retries to PUBREL in the future a duplicate entry will be yield.
 
 ## Solutions
 
